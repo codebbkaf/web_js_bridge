@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WKWebView Bridge 範例</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        .result {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+        }
+        pre {
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 8px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 WKWebView Bridge 範例</h1>
+        
+        <button class="button" onclick="callShowAlert()">
+            📱 顯示原生提示框
+        </button>
+        
+        <button class="button" onclick="callGetUserInfo()">
+            👤 取得用戶資訊
+        </button>
+        
+        <button class="button" onclick="callGetDeviceInfo()">
+            📊 取得裝置資訊
+        </button>
+        
+        <button class="button" onclick="callOpenCamera()">
+            📸 開啟相機
+        </button>
+        
+        <div class="result">
+            <h3>📋 回傳結果：</h3>
+            <pre id="resultText">等待呼叫原生功能...</pre>
+        </div>
+    </div>
+
+    <script>
+        // 檢查是否在 WKWebView 環境中
+        function isInWKWebView() {
+            return window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.iOSHandler;
+        }
+        
+        // 呼叫 iOS 原生功能的通用方法
+        function calliOS(action, data = {}) {
+            if (!isInWKWebView()) {
+                updateResult({ error: "不在 WKWebView 環境中" });
+                return;
+            }
+            
+            const message = {
+                action: action,
+                ...data
+            };
+            
+            try {
+                window.webkit.messageHandlers.iOSHandler.postMessage(message);
+            } catch (error) {
+                updateResult({ error: "呼叫失敗: " + error.message });
+            }
+        }
+        
+        // 具體功能呼叫
+        function callShowAlert() {
+            const message = "這是來自網頁的訊息 🎉";
+            calliOS("showAlert", { message: message });
+        }
+        
+        function callGetUserInfo() {
+            calliOS("getUserInfo");
+        }
+        
+        function callGetDeviceInfo() {
+            calliOS("getDeviceInfo");
+        }
+        
+        function callOpenCamera() {
+            calliOS("openCamera");
+        }
+        
+        // iOS 回調函數
+        function receiveUserInfo(data) {
+            updateResult({
+                type: "用戶資訊",
+                data: data,
+                timestamp: new Date().toLocaleString()
+            });
+        }
+        
+        function receiveDeviceInfo(data) {
+            updateResult({
+                type: "裝置資訊",
+                data: data,
+                timestamp: new Date().toLocaleString()
+            });
+        }
+        
+        function onCameraResult(data) {
+            updateResult({
+                type: "相機結果",
+                data: data,
+                timestamp: new Date().toLocaleString()
+            });
+        }
+        
+        // 通用的 iOS 回調（用於 URL Scheme 方式）
+        function receiveFromiOS(data) {
+            updateResult({
+                type: "iOS 回調",
+                data: data,
+                timestamp: new Date().toLocaleString()
+            });
+        }
+        
+        // 更新結果顯示
+        function updateResult(result) {
+            const resultElement = document.getElementById('resultText');
+            resultElement.textContent = JSON.stringify(result, null, 2);
+            
+            // 添加動畫效果
+            resultElement.style.opacity = '0.5';
+            setTimeout(() => {
+                resultElement.style.opacity = '1';
+            }, 100);
+        }
+        
+        // 頁面載入完成後的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            if (isInWKWebView()) {
+                updateResult({
+                    status: "✅ WKWebView Bridge 已就緒",
+                    timestamp: new Date().toLocaleString()
+                });
+            } else {
+                updateResult({
+                    status: "⚠️ 不在 WKWebView 環境中",
+                    note: "某些功能可能無法使用"
+                });
+            }
+        });
+    </script>
+</body>
+</html>
