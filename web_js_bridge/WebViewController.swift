@@ -39,34 +39,36 @@ class WebViewController: UIViewController, WKNavigationDelegate, WKScriptMessage
         webView.translatesAutoresizingMaskIntoConstraints = false
         webView.scrollView.bounces = true
         webView.allowsBackForwardNavigationGestures = true
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
         view.addSubview(webView)
     }
     
     private func setupConstraints() {
         NSLayoutConstraint.activate([
-            webView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            webView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            webView.topAnchor.constraint(equalTo: view.topAnchor),
+            webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             webView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
     }
     
     private func setupNavigationBar() {
-        title = "Maio WebView Bridge Demo"
-        
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            barButtonSystemItem: .refresh,
-            target: self,
-            action: #selector(reloadWebView)
-        )
-        
-        if navigationController?.viewControllers.count ?? 1 > 1 {
-            navigationItem.leftBarButtonItem = UIBarButtonItem(
-                barButtonSystemItem: .done,
-                target: self,
-                action: #selector(dismissController)
-            )
-        }
+//        title = "Maio WebView Bridge Demo"
+//        
+//        navigationItem.rightBarButtonItem = UIBarButtonItem(
+//            barButtonSystemItem: .refresh,
+//            target: self,
+//            action: #selector(reloadWebView)
+//        )
+//        
+//        if navigationController?.viewControllers.count ?? 1 > 1 {
+//            navigationItem.leftBarButtonItem = UIBarButtonItem(
+//                barButtonSystemItem: .done,
+//                target: self,
+//                action: #selector(dismissController)
+//            )
+//        }
+        navigationController?.isNavigationBarHidden = true
     }
     
     private func setupNotificationObservers() {
@@ -110,11 +112,11 @@ class WebViewController: UIViewController, WKNavigationDelegate, WKScriptMessage
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>WKWebView Bridge 範例</title>
+            <title>WKWebView Bridge</title>
             <style>
                 body {
                     font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-                    padding: 20px;
+                    padding: 32px;
                     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
                     color: white;
                     min-height: 100vh;
@@ -145,7 +147,7 @@ class WebViewController: UIViewController, WKNavigationDelegate, WKScriptMessage
                 .result {
                     background: rgba(255,255,255,0.1);
                     padding: 20px;
-                    margin: 20px 0;
+                    margin: 0px 0;
                     border-radius: 12px;
                     border: 1px solid rgba(255,255,255,0.2);
                     backdrop-filter: blur(10px);
